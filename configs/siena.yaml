@@ -1,0 +1,10 @@
+# Siena Scalp EEG Database, BIDS version (sub-XX/ses-XX/eeg/*_eeg.edf + *_events.tsv)
+name: Siena
+format: bids
+root: data/siena_bids
+cache_dir: cache/siena
+notch_hz: 50                 # European mains
+
+split:
+  type: lopo                 # leave-one-patient-out
+  n_val_patients: 2          # inner validation patients per fold (patient-disjoint from test)

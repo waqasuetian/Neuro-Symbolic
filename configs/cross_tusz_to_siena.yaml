@@ -1,0 +1,7 @@
+# Cross-dataset generalisation (reviewer 3, RQ3):
+# train on TUSZ train, select on TUSZ dev, test on every Siena patient without retraining.
+name: TUSZ-to-Siena
+split:
+  type: cross
+source_config: configs/tusz.yaml
+target_config: configs/siena.yaml

@@ -1,0 +1,10 @@
+# SIMULATED data, smoke test only
+name: Siena-synthetic
+format: bids
+root: smoke_test_out/synthetic/siena_bids
+cache_dir: smoke_test_out/cache/siena
+notch_hz: 50
+split: {type: lopo, n_val_patients: 1}
+network: {epochs: 2, batch_size: 32, max_windows_per_epoch: 3000, max_val_windows: 2000, max_feature_train_windows: 3000, patience: 2}
+svm: {C_grid: [1.0], max_train_windows: 2000, pca_components: 16}
+rules: {max_tune_windows: 5000}

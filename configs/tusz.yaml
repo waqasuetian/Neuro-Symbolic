@@ -1,0 +1,11 @@
+# TUH EEG Seizure Corpus v2.0.3
+name: TUSZ
+format: tusz
+# Folder that contains train/, dev/ and eval/ (e.g. .../tuh_eeg_seizure/v2.0.3/edf)
+root: data/tuh_eeg_seizure/v2.0.3/edf
+cache_dir: cache/tusz
+notch_hz: 60                 # US mains
+
+split:
+  type: official             # train -> training, dev -> validation, eval -> test (used once)
+  drop_overlap: true         # remove any patient found in more than one partition from dev/eval

@@ -1,0 +1,74 @@
+# Shared defaults. Dataset configs (tusz.yaml, siena.yaml) override any key here.
+# Every value that affects results is written to the run folder, so a run can be
+# reproduced from its own record.
+
+preprocessing:
+  fs: 256                    # every recording is resampled to this rate (Hz)
+  window_s: 4.0              # non-overlapping windows
+  bandpass_hz: [0.5, 40.0]   # zero-phase FIR band-pass
+  reference: average         # common average over the 19 electrodes
+  channels: [FP1, FP2, F7, F3, FZ, F4, F8, T3, C3, CZ, C4, T4, T5, P3, PZ, P4, T6, O1, O2]
+  zscore_clip: 20.0          # channel-wise z-score per recording, clipped to +/- this value
+  cache_dtype: float16       # network input cache; float16 halves the disk space
+
+rules:
+  # Weights of the four binary rules in the interpretable rule score (paper Eq. 28).
+  weights: {morphology: 0.35, rhythmicity: 0.25, evolution: 0.25, synchrony: 0.15}
+  # Thresholds are tuned on TRAINING patients only (maximum Youden J) when tune is true;
+  # otherwise the literature-based defaults below are used unchanged.
+  tune: true
+  max_tune_windows: 300000
+  defaults: {morphology: 2, rhythmicity: 0.30, evolution: 1.5, synchrony: 3}
+  # Feature parameters (see RULES.md)
+  discharge_fwhm_ms: [10, 100]       # full width at half prominence (total duration ~20-200 ms)
+  discharge_min_uv: 40.0             # absolute floor on discharge prominence
+  discharge_k_mad: 4.0               # and k x robust SD of the channel
+  rhythm_band_hz: [1.0, 20.0]
+  rhythm_halfwidth_hz: 1.0
+  rhythm_top_channels: 3
+  evolution_history: 3               # preceding windows used as the reference
+  sync_band_hz: [1.0, 20.0]
+  sync_k: 3.0                        # envelope must exceed k x the channel's median envelope
+  sync_span_s: 0.2                   # onsets within this span count as synchronous
+
+network:
+  seed: 42
+  epochs: 30
+  batch_size: 64
+  learning_rate: 0.001
+  patience: 5                        # early stopping on validation AUROC
+  # Imbalance strategy for the network: none | weighted_ce | focal | balanced_sampler
+  imbalance: balanced_sampler
+  background_per_seizure: 3          # balanced_sampler only
+  focal_alpha: 0.25                  # focal only (Lin et al., 2017)
+  focal_gamma: 2.0
+  max_windows_per_epoch: 200000
+  max_val_windows: 60000             # validation subset for early stopping (all seizures kept)
+  max_feature_train_windows: 60000   # training windows passed to PCA / SVM (all seizures kept up to half)
+
+svm:
+  pca_components: 64
+  C_grid: [0.1, 1.0, 10.0]           # chosen per head on validation AUROC
+  max_train_windows: 20000
+  # SVM heads trained on the same deep features: plain, balanced (class weights), smote
+  heads: [plain, balanced, smote]
+  smote_k: 5
+
+nesy:
+  # Variants trained in each fold (see NESY.md). seq_* heads share one stage-1 concept model per fold.
+  variants: [sequential]            # two-stage model (Supplementary Table S1); see NESY.md for the others
+  lambda_concept: 0.3                # concept-loss weight of the original joint design (`full`)
+  lambda_concept_joint: 1.0          # concept-loss weight of the constrained joint variant (`joint`)
+  learn_literal_weights_full: true   # `full` keeps its learned literal exponents (constrained variants fix them at 1)
+  evolution_bounds: {ratio: [1.1, 3.0], freq_shift_hz: [0.5, 4.0]}   # clinical ranges of the learned thresholds
+  stage2: {epochs: 5, patience: 2, max_windows: 60000, learning_rate: 0.001}   # logic fitting on frozen concepts
+  lambda_sparsity: 0.001
+  logic_lr_multiplier: 10            # logic and evolution parameters take 10x the network's Adam step
+  discharge_label_min: 10            # >= 10 discharges in 4 s = 2.5 Hz (ACNS criterion A)
+  concept_dropout: 0.3
+  clause_init: 0.5                   # initial clause weights w_k
+  literal_init: 0.95                 # initial literal weights a_ki (every literal required)
+  leak_init: 0.02                    # initial leak w_0
+  evolution_init: {ratio: 1.5, freq_shift_hz: 1.0}     # learnable thresholds of the evolution atom
+  evolution_slope: {ratio: 4.0, freq_shift_hz: 2.0}
+  distill: {pi_max: 0.6, C: 5.0}     # rule-distillation variant (Hu et al., 2016)

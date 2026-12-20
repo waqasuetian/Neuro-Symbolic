@@ -1,0 +1,13 @@
+# Versions with which tests/smoke_test.sh passed (Python 3.13, Linux, CPU only)
+numpy==2.5.3
+scipy==1.18.1
+pandas==3.0.5
+scikit-learn==1.9.1
+mne==1.13.2
+tensorflow-cpu==2.22.0
+keras==3.16.0
+pyyaml==6.0.3
+joblib==1.6.0
+matplotlib==3.11.2
+tabulate==0.10.0
+edfio==0.4.18

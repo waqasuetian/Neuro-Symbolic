@@ -1,0 +1,5 @@
+# SIMULATED data, smoke test only
+name: TUSZ-to-Siena-synthetic
+split: {type: cross}
+source_config: tests/configs/tusz_synth.yaml
+target_config: tests/configs/siena_synth.yaml

@@ -1,0 +1,12 @@
+# Minimum versions. Exact versions used for the smoke test are in requirements-lock.txt.
+numpy>=1.24
+scipy>=1.10
+pandas>=2.0
+scikit-learn>=1.3
+mne>=1.13               # older MNE fails with SciPy >= 1.17 (sph_harm was removed)
+tensorflow>=2.12        # tensorflow-cpu is sufficient
+pyyaml>=6.0
+joblib>=1.3
+matplotlib>=3.7
+tabulate>=0.9
+edfio>=0.4              # only needed by tests/smoke_test.sh (writes simulated EDF files)
