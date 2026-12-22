@@ -163,6 +163,4 @@ legacy/             original submission code, with its known errors listed
 
 ## Citation
 
-If you use this code, please cite the article once published, the TUH EEG Seizure Corpus
-(Shah et al., 2018, *Front. Neuroinform.* 12:83) and the Siena Scalp EEG Database
-(Detti, 2020, PhysioNet; Detti et al., 2020, *Processes* 8:846).
+[![DOI](https://zenodo.org/badge/github/1182641007.svg)](https://doi.org/10.5281/zenodo.25529916)
